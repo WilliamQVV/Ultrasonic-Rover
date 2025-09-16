@@ -1,0 +1,90 @@
+#include <Arduino.h>
+
+const int trigPin = 12;
+const int echoPin = 13;
+
+const int mpin1 = 8;
+const int mpin2 = 2;
+const int enA   = 5;
+
+const int mpin3 = 3;
+const int mpin4 = 4;
+const int enB   = 6;
+
+const int STOP_DIST = 10;
+const int TURN_MS   = 300;
+const int BACK_MS   = 250;
+const int FWD_PWM   = 255;
+const int TURN_PWM  = 200;
+
+const int PULSE_TMO_US = 15000;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  pinMode(mpin1, OUTPUT);
+  pinMode(mpin2, OUTPUT);
+  pinMode(mpin3, OUTPUT);
+  pinMode(mpin4, OUTPUT);
+  pinMode(enA, OUTPUT);
+  pinMode(enB, OUTPUT);
+
+  analogWrite(enA, FWD_PWM);
+  analogWrite(enB, FWD_PWM);
+
+  stop();
+}
+
+void loop() {
+  int d = readDistance();
+
+  Serial.print("Dist: ");
+  Serial.println(d);
+
+  if (d > 0 && d < STOP_DIST) {
+    backward(); delay(BACK_MS); stop();
+    analogWrite(enA, TURN_PWM);
+    analogWrite(enB, TURN_PWM);
+    left(); delay(TURN_MS); stop();
+    analogWrite(enA, FWD_PWM);
+    analogWrite(enB, FWD_PWM);
+  } else {
+    forward();
+  }
+
+  delay(50);
+}
+
+int readDistance() {
+  digitalWrite(trigPin, LOW);  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH); delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  unsigned long d = pulseIn(echoPin, HIGH, PULSE_TMO_US);
+  if (d == 0) return -1;
+  return int(d * 0.034f / 2.0f);
+}
+
+void forward() {
+  digitalWrite(mpin1, HIGH); digitalWrite(mpin2, LOW);
+  digitalWrite(mpin3, HIGH); digitalWrite(mpin4, LOW);
+}
+void backward() {
+  digitalWrite(mpin1, LOW);  digitalWrite(mpin2, HIGH);
+  digitalWrite(mpin3, LOW);  digitalWrite(mpin4, HIGH);
+}
+void left() {
+  digitalWrite(mpin1, LOW);  digitalWrite(mpin2, HIGH);
+  digitalWrite(mpin3, HIGH); digitalWrite(mpin4, LOW);
+}
+void right() {
+  digitalWrite(mpin1, HIGH); digitalWrite(mpin2, LOW);
+  digitalWrite(mpin3, LOW);  digitalWrite(mpin4, HIGH);
+}
+void stop() {
+  digitalWrite(mpin1, LOW); digitalWrite(mpin2, LOW);
+  digitalWrite(mpin3, LOW); digitalWrite(mpin4, LOW);
+}
