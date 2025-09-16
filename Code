@@ -1,7 +1,7 @@
 #include <Arduino.h>
 
-const int trigPin = 12;
-const int echoPin = 13;
+const int trigPin = 9;
+const int echoPin = 10;
 
 const int mpin1 = 8;
 const int mpin2 = 2;
@@ -11,7 +11,7 @@ const int mpin3 = 3;
 const int mpin4 = 4;
 const int enB   = 6;
 
-const int STOP_DIST = 10;
+const int STOP_DIST = 20;
 const int TURN_MS   = 300;
 const int BACK_MS   = 250;
 const int FWD_PWM   = 255;
@@ -48,7 +48,9 @@ void loop() {
     backward(); delay(BACK_MS); stop();
     analogWrite(enA, TURN_PWM);
     analogWrite(enB, TURN_PWM);
-    left(); delay(TURN_MS); stop();
+    left(); 
+    delay(TURN_MS); 
+    stop();
     analogWrite(enA, FWD_PWM);
     analogWrite(enB, FWD_PWM);
   } else {
@@ -87,4 +89,5 @@ void right() {
 void stop() {
   digitalWrite(mpin1, LOW); digitalWrite(mpin2, LOW);
   digitalWrite(mpin3, LOW); digitalWrite(mpin4, LOW);
+  delay(1000);
 }
